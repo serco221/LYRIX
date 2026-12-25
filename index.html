@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
 <title>LYRIX</title>
 
 <style>
@@ -190,6 +191,9 @@ footer {
 let currentLines = [];
 let currentLine = 0;
 let currentMode = "single";
+let lyricTimestamps = [];
+let syncTimer = null;
+let startTime = 0;
 
 async function searchSong() {
     const query = document.getElementById("searchInput").value.trim();
@@ -206,6 +210,7 @@ async function searchSong() {
     status.textContent = "Suche läuft ...";
     results.replaceChildren();
     document.getElementById("player").hidden = true;
+    clearInterval(syncTimer);
 
     try {
         const response = await fetch(
@@ -251,25 +256,56 @@ async function searchSong() {
 }
 
 function selectSong(song) {
-    document.getElementById("player").hidden = false;
+    clearInterval(syncTimer);
 
+    document.getElementById("player").hidden = false;
     document.getElementById("songTitle").textContent = song.trackName;
     document.getElementById("songArtist").textContent = song.artistName;
 
-    const lyrics = song.syncedLyrics || song.plainLyrics || "";
+    if (!song.syncedLyrics) {
+        currentLines = (song.plainLyrics || "").split("\n")
+            .filter(line => line.trim());
 
-    if (!lyrics) {
-        currentLines = ["Für diesen Song sind keine Lyrics verfügbar."];
-    } else if (song.syncedLyrics) {
-        currentLines = lyrics.split("\n").map(line =>
-            line.replace(/^\[\d{2}:\d{2}(?:\.\d{2,3})?\]\s*/, "")
-        ).filter(line => line.trim());
-    } else {
-        currentLines = lyrics.split("\n").filter(line => line.trim());
+        lyricTimestamps = [];
+        currentLine = 0;
+        setMode("multi");
+        return;
     }
 
+    const entries = song.syncedLyrics.split("\n")
+        .map(line => {
+            const match = line.match(
+                /^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/
+            );
+
+            if (!match) return null;
+
+            return {
+                time: Number(match[1]) * 60 + Number(match[2]),
+                text: match[3].trim()
+            };
+        })
+        .filter(entry => entry !== null && entry.text);
+
+    lyricTimestamps = entries.map(entry => entry.time);
+    currentLines = entries.map(entry => entry.text);
+
     currentLine = 0;
+    startTime = Date.now();
+
     setMode("single");
+
+    syncTimer = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+
+        for (let i = 0; i < lyricTimestamps.length; i++) {
+            if (lyricTimestamps[i] <= elapsed) {
+                currentLine = i;
+            }
+        }
+
+        renderLyrics();
+    }, 100);
 }
 
 function setMode(mode) {
@@ -278,21 +314,26 @@ function setMode(mode) {
     document.getElementById("singleButton").classList.toggle(
         "active", mode === "single"
     );
+
     document.getElementById("multiButton").classList.toggle(
         "active", mode === "multi"
     );
 
     document.getElementById("navigation").hidden = mode === "multi";
+
     renderLyrics();
 }
 
 function renderLyrics() {
     const display = document.getElementById("lyrics");
 
-    if (!currentLines.length) return;
+    if (!currentLines.length) {
+        display.textContent = "Keine Lyrics verfügbar.";
+        return;
+    }
 
     if (currentMode === "single") {
-        display.textContent = currentLines[currentLine];
+        display.textContent = currentLines[currentLine] || "";
         document.getElementById("lineNumber").textContent =
             (currentLine + 1) + " / " + currentLines.length;
     } else {
@@ -302,14 +343,18 @@ function renderLyrics() {
 
 function changeLine(direction) {
     currentLine = Math.max(
-        0, Math.min(currentLines.length - 1, currentLine + direction)
+        0,
+        Math.min(currentLines.length - 1, currentLine + direction)
     );
+
     renderLyrics();
 }
 
-document.getElementById("searchInput").addEventListener("keydown", event => {
-    if (event.key === "Enter") searchSong();
-});
+document.getElementById("searchInput").addEventListener(
+    "keydown", event => {
+        if (event.key === "Enter") searchSong();
+    }
+);
 </script>
 
 </body>
