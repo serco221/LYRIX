@@ -1,1 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LYRIX – Spotify Login</title>
+  <style>
+    body {
+      background: #080808;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 60px 20px;
+    }
+    h1 { font-size: 42px; }
+    span { color: #ff2438; }
+    p { color: #aaa; }
+    code {
+      display: block;
+      background: #191919;
+      padding: 18px;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+      margin: 25px auto;
+      max-width: 500px;
+      color: #1DB954;
+    }
+  </style>
+</head>
+<body>
+  <h1>LYR<span>IX</span></h1>
+  <h2>Spotify-Anmeldung</h2>
+  <p id="message">Anmeldung wird verarbeitet...</p>
+  <code id="result" style="display:none"></code>
 
+  <script>
+    const params = new URLSearchParams(location.search);
+    const code = params.get("code");
+    const error = params.get("error");
+
+    if (code) {
+      document.getElementById("message").textContent =
+        "Erfolgreich! Kopiere diesen Code zurück in LYRIX:";
+      const result = document.getElementById("result");
+      result.textContent = code;
+      result.style.display = "block";
+    } else {
+      document.getElementById("message").textContent =
+        error || "Kein Anmeldecode erhalten.";
+    }
+  </script>
+</body>
+</html>
