@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LYRIX</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #101010;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 25px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1 { color: #e31b35; letter-spacing: 3px; }
+        .card {
+            background: #202020;
+            padding: 22px;
+            border-radius: 16px;
+            margin-top: 25px;
+        }
+        .cover {
+            height: 190px;
+            background: linear-gradient(135deg,#450914,#171717);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 55px;
+        }
+        .muted { color: #999; }
+        .lyrics {
+            text-align: center;
+            margin: 35px 0;
+            line-height: 1.8;
+        }
+        .active { color: #e31b35; font-size: 23px; font-weight: bold; }
+        button {
+            background: #e31b35;
+            color: white;
+            border: 0;
+            border-radius: 10px;
+            padding: 13px 20px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .controls { text-align: center; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>LYRIX.</h1>
+        <span>⚙️</span>
+    </header>
+
+    <div class="card">
+        <p class="muted">NOW PLAYING</p>
+        <div class="cover">♫</div>
+        <h2>MIDNIGHT</h2>
+        <p class="muted">DEMO ARTIST</p>
+    </div>
+
+    <div class="card">
+        <p class="muted">CURRENT LYRICS</p>
+        <div class="lyrics">
+            <p>Ich lauf durch diese Nacht</p>
+            <p class="active">und such nach meinem Weg</p>
+            <p>Alles scheint so weit entfernt</p>
+        </div>
+        <div class="controls">
+            <button onclick="setMode('single')">Einzelzeile</button>
+            <button onclick="setMode('multi')">Mehrzeilig</button>
+        </div>
+    </div>
+
+    <p class="muted" style="text-align:center">
+        LYRIX © 2026
+    </p>
+
+    <script>
+        function setMode(mode) {
+            alert(mode === 'single'
+                ? 'Einzelzeilen-Modus ausgewählt'
+                : 'Mehrzeilen-Modus ausgewählt');
+        }
+    </script>
+</body>
+</html>
