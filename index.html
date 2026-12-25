@@ -2,93 +2,73 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LYRIX</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: #101010;
-            color: white;
-            font-family: Arial, sans-serif;
-            padding: 25px;
-        }
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        h1 { color: #e31b35; letter-spacing: 3px; }
-        .card {
-            background: #202020;
-            padding: 22px;
-            border-radius: 16px;
-            margin-top: 25px;
-        }
-        .cover {
-            height: 190px;
-            background: linear-gradient(135deg,#450914,#171717);
-            border-radius: 12px;
-            display: grid;
-            place-items: center;
-            font-size: 55px;
-        }
-        .muted { color: #999; }
-        .lyrics {
-            text-align: center;
-            margin: 35px 0;
-            line-height: 1.8;
-        }
-        .active { color: #e31b35; font-size: 23px; font-weight: bold; }
-        button {
-            background: #e31b35;
-            color: white;
-            border: 0;
-            border-radius: 10px;
-            padding: 13px 20px;
-            cursor: pointer;
-            margin: 5px;
-        }
-        .controls { text-align: center; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LYRIX</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{color:#e31b35;letter-spacing:4px}
+input{width:100%;padding:15px;background:#222;color:white;border:1px solid #444;border-radius:10px;font-size:16px;margin-top:20px}
+button{background:#e31b35;color:white;border:0;padding:13px;border-radius:9px;cursor:pointer}
+.card{background:#202020;padding:20px;border-radius:15px;margin-top:20px}
+.cover{height:170px;background:linear-gradient(135deg,#650b20,#181818);display:grid;place-items:center;font-size:55px;border-radius:12px}
+.muted{color:#999}
+.lyrics{text-align:center;line-height:2;margin:25px 0}
+.active{color:#ed2944;font-size:22px;font-weight:bold}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#result{margin-top:12px}
+</style>
 </head>
 <body>
-    <header>
-        <h1>LYRIX.</h1>
-        <span>⚙️</span>
-    </header>
 
-    <div class="card">
-        <p class="muted">NOW PLAYING</p>
-        <div class="cover">♫</div>
-        <h2>MIDNIGHT</h2>
-        <p class="muted">DEMO ARTIST</p>
-    </div>
+<header>
+<h1>LYRIX.</h1>
+<span>⚙️</span>
+</header>
 
-    <div class="card">
-        <p class="muted">CURRENT LYRICS</p>
-        <div class="lyrics">
-            <p>Ich lauf durch diese Nacht</p>
-            <p class="active">und such nach meinem Weg</p>
-            <p>Alles scheint so weit entfernt</p>
-        </div>
-        <div class="controls">
-            <button onclick="setMode('single')">Einzelzeile</button>
-            <button onclick="setMode('multi')">Mehrzeilig</button>
-        </div>
-    </div>
+<input id="search" placeholder="Song oder Interpret suchen...">
+<button onclick="searchSong()">Suchen</button>
 
-    <p class="muted" style="text-align:center">
-        LYRIX © 2026
-    </p>
+<div id="result" class="muted"></div>
 
-    <script>
-        function setMode(mode) {
-            alert(mode === 'single'
-                ? 'Einzelzeilen-Modus ausgewählt'
-                : 'Mehrzeilen-Modus ausgewählt');
-        }
-    </script>
+<div class="card">
+<p class="muted">NOW PLAYING</p>
+<div class="cover">♫</div>
+<h2 id="title">MIDNIGHT</h2>
+<p id="artist" class="muted">DEMO ARTIST</p>
+</div>
+
+<div class="card">
+<p class="muted">LYRICS</p>
+<div class="lyrics">
+<p>Ich lauf durch diese Nacht</p>
+<p class="active">und such nach meinem Weg</p>
+<p>Alles scheint so weit entfernt</p>
+</div>
+<div class="controls">
+<button onclick="setMode('Einzelzeile')">Einzelzeile</button>
+<button onclick="setMode('Mehrzeilig')">Mehrzeilig</button>
+</div>
+</div>
+
+<script>
+function searchSong(){
+let song=document.getElementById("search").value.trim();
+if(!song){
+document.getElementById("result").textContent="Bitte einen Song eingeben.";
+return;
+}
+document.getElementById("title").textContent=song;
+document.getElementById("artist").textContent="Manuell ausgewählter Song";
+document.getElementById("result").textContent="Song ausgewählt: "+song;
+}
+function setMode(mode){
+alert(mode+" ausgewählt!");
+}
+</script>
+
 </body>
 </html>
+
