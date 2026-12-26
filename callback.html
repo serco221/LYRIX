@@ -1,83 +1,62 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LYRIX – Spotify Login</title>
   <style>
     * { box-sizing: border-box; }
-
     body {
-      background: #090909;
-      color: #fff;
-      font-family: Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      margin: 0;
+      background: #07191d;
+      color: #d8feff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       text-align: center;
       padding: 20px;
     }
-
     main {
-      padding: 35px;
-      max-width: 420px;
+      padding: 32px;
+      max-width: 400px;
       width: 100%;
-      background: #151515;
-      border: 1px solid #292929;
-      border-radius: 20px;
+      background: #0d252a;
+      border: 1px solid #1c4a50;
+      border-radius: 18px;
     }
-
-    h1 { color: #e50935; letter-spacing: 5px; }
-    p { color: #aaa; line-height: 1.6; }
+    h1 { color: #4df9ff; letter-spacing: 6px; margin: 0 0 12px; }
+    p { color: #9ec4c9; line-height: 1.6; margin: 0; }
   </style>
 </head>
 <body>
   <main>
     <h1>LYRIX</h1>
-    <p id="status">Spotify-Anmeldung wird verarbeitet ...</p>
+    <p id="status">Anmeldung wird abgeschlossen …</p>
   </main>
-
   <script>
-    const RELAY_URL =
-      "https://fiisgtvlzdeqdrkmopuv.supabase.co/functions/v1/spotify-login-relay";
+    const params = new URLSearchParams(location.search);
+    const payload = {
+      type: "LYRIX_AUTH",
+      code: params.get("code"),
+      state: params.get("state"),
+      error: params.get("error"),
+    };
+    const status = document.getElementById("status");
 
-    async function finishLogin() {
-      const params = new URLSearchParams(location.search);
-      const code = params.get("code");
-      const state = params.get("state");
-      const error = params.get("error");
-      const status = document.getElementById("status");
-
-      if (error) {
-        status.textContent = "Spotify-Anmeldung abgebrochen: " + error;
-        return;
-      }
-
-      if (!code || !state) {
-        status.textContent = "Anmeldedaten fehlen. Bitte erneut versuchen.";
-        return;
-      }
-
-      try {
-        const response = await fetch(RELAY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "store", state, code })
-        });
-
-        if (!response.ok) throw new Error("Relay fehlgeschlagen");
-
-        status.textContent =
-          "Anmeldung übergeben. Kehre jetzt zu LYRIX zurück.";
-      } catch (_) {
-        status.textContent =
-          "Verbindung fehlgeschlagen. Bitte LYRIX erneut öffnen und versuchen.";
-      }
+    if (window.opener) {
+      window.opener.postMessage(payload, "*");
+      status.textContent = "Fertig! Du kannst dieses Fenster schließen.";
+      setTimeout(() => window.close(), 300);
+    } else {
+      // Falls die Seite nicht als Popup geöffnet wurde, Code automatisch
+      // an die LYRIX-Web-App auf derselben Origin weiterleiten.
+      const target = new URL("./", location.href);
+      target.search = params.toString();
+      status.textContent = "Weiterleitung zu LYRIX …";
+      location.replace(target.toString());
     }
-
-    finishLogin();
   </script>
 </body>
 </html>
